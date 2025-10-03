@@ -12,69 +12,12 @@ import Toast from 'react-native-toast-message';
 import DBConnect from '../../storage/DBConnect';
 import LocalStorage from '../../storage/LocalStorage';
 import WellDone from './welldone';
-function RSVP({ event, bottomRef, setRsvp, rsvp, isRSVPLoading, rsvp_loading }) {
+function RSVP({ event, bottomRef, setRsvp, rsvp, isRSVPLoading, rsvp_loading,color_}) {
 
 
     const [addToCalendar, setAddToCalendar] = useState(false);
     const [show, setShow] = useState(false);
-    const updateRSVP = async (status) => {
-        setRsvp(status);
-        let data = {
-            rsvp_status: status
-        };
-        isRSVPLoading(true);
-
-        let res = await GeneralApiData.UpdateRSVP(event.id, data);
-        if (res && res.status_code == 200) {
-            isRSVPLoading(false);
-            Toast.show({
-                type: "success",
-                text1: "Info",
-                text2: "Thank you for your confirmation."
-            })
-            bottomRef.current.close();
-            // setAddToCalendar(false)
-
-            // if (status == 1) {
-            //     checkCalendarPermission();
-
-            // } else {
-
-            //     removeEventReminder();
-            // }
-        } else {
-            isRSVPLoading(false);
-            Toast.show({
-                type: "error",
-                text1: "Warning",
-                text2: "Something wrong, Please try again"
-            })
-        }
-    }
-
-
-
-    const removeEventReminder = async () => {
-
-        await DBConnect.checkRSVP(event.id)
-        let savedId = await LocalStorage.getData('rsvp');
-        let id = savedId ? savedId?.rsvp_id : null
-        if (id) {
-            RNCalendarEvents.removeEvent(id, {
-            }).then((fullfilled, rejected) => {
-                const removeFromStorage = async () => {
-                    await DBConnect.deleteRSVP(event.id)
-                }
-                removeFromStorage();
-            }).catch((error) => {
-                console.log("------------------------");
-                console.log("RSVP Id");
-                console.log(id);
-                console.log("rejected");
-                console.log("------------------------");
-            });
-        }
-    }
+    // RSVP(event.id) 
 
     const checkCalendarPermission = async () => {
         RNCalendarEvents.checkPermissions((readOnly = false)).then(async (fullfilled, rejected) => {
@@ -169,16 +112,16 @@ function RSVP({ event, bottomRef, setRsvp, rsvp, isRSVPLoading, rsvp_loading }) 
                         <ActivityIndicator />
                     </>) : (<>
                         <View style={styles.actions}>
-                            <TouchableOpacity style={rsvp != 1 ? { ...styles.option, borderColor: Colors.main_color } : { ...styles.selected, backgroundColor: Colors.main_color, borderColor: Colors.main_color }} onPress={() => {
+                            <TouchableOpacity style={rsvp != 1 ? { ...styles.option, borderColor: color_ } : { ...styles.selected, backgroundColor: Colors.main_color, borderColor: Colors.main_color }} onPress={() => {
                                 if (rsvp != 1) {
                                     updateRSVP(1);
                                 } else {
                                     //setAddToCalendar(true);
                                 }
                             }}>
-                                <Text style={rsvp != 1 ? { ...styles.rsvpTitle, color: Colors.main_color } : styles.rsvpTitleColored}>Attending</Text>
+                                <Text style={rsvp != 1 ? { ...styles.rsvpTitle, color: color_ } : styles.rsvpTitleColored}>Attending</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={rsvp != 0 ? { ...styles.option, borderColor: Colors.main_color } : { ...styles.selected, backgroundColor: Colors.main_color, borderColor: Colors.main_color }} onPress={() => {
+                            <TouchableOpacity style={rsvp != 0 ? { ...styles.option, borderColor: color_ } : { ...styles.selected, backgroundColor: Colors.main_color, borderColor: Colors.main_color }} onPress={() => {
                                 if (rsvp != 0) {
                                     updateRSVP(0);
                                 } else {
@@ -186,9 +129,9 @@ function RSVP({ event, bottomRef, setRsvp, rsvp, isRSVPLoading, rsvp_loading }) 
                                     // removeEventReminder();
                                 }
                             }}>
-                                <Text style={rsvp != 0 ? { ...styles.rsvpTitle, color: Colors.main_color } : styles.rsvpTitleColored}>Not Attending</Text>
+                                <Text style={rsvp != 0 ? { ...styles.rsvpTitle, color: color_ } : styles.rsvpTitleColored}>Not Attending</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={rsvp != 2 ? { ...styles.option, borderColor: Colors.main_color } : { ...styles.selected, backgroundColor: Colors.main_color, borderColor: Colors.main_color }} onPress={() => {
+                            <TouchableOpacity style={rsvp != 2 ? { ...styles.option, borderColor: color_ } : { ...styles.selected, backgroundColor: Colors.main_color, borderColor: Colors.main_color }} onPress={() => {
                                 if (rsvp != 2) {
                                     updateRSVP(2);
                                 } else {
@@ -197,7 +140,7 @@ function RSVP({ event, bottomRef, setRsvp, rsvp, isRSVPLoading, rsvp_loading }) 
 
                                 }
                             }}>
-                                <Text style={rsvp != 2 ? { ...styles.rsvpTitle, color: Colors.main_color } : styles.rsvpTitleColored}>Not Sure</Text>
+                                <Text style={rsvp != 2 ? { ...styles.rsvpTitle, color:color_ } : styles.rsvpTitleColored}>Not Sure</Text>
                             </TouchableOpacity>
                         </View>
                     </>)}
